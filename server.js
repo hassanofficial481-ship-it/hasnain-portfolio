@@ -1,4 +1,4 @@
-
+const path = require("path");
 const express = require("express");
 const nodemailer = require("nodemailer");
 const cors = require("cors");
@@ -43,7 +43,7 @@ const transporter = nodemailer.createTransport({
 });
 
 app.get("/", (req, res) => {
-  res.send("Portfolio backend is running!");
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 app.post("/api/contact", contactLimiter, async (req, res) => {
