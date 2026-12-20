@@ -28,29 +28,33 @@ if (menuToggle && navLinks) {
 const typingText = document.getElementById("typingText");
 
 if (typingText) {
-const roles = [
-  "Front-End Developer",
-  "Shopify Developer",
-  "Junior Backend Developer",
-  "Virtual Assistant"
-];
 
+  const roles = [
+    "Front-End Developer",
+    "Shopify Developer",
+    "Junior Backend Developer",
+    "Virtual Assistant"
+  ];
 
   let roleIndex = 0;
   let charIndex = 0;
   let deleting = false;
 
   function typeEffect() {
+
     const currentRole = roles[roleIndex];
 
     charIndex += deleting ? -1 : 1;
-    typingText.textContent = currentRole.substring(0, charIndex);
+
+    typingText.textContent =
+      currentRole.substring(0, charIndex);
 
     let speed = deleting ? 45 : 90;
 
     if (!deleting && charIndex === currentRole.length) {
       deleting = true;
       speed = 1500;
+
     } else if (deleting && charIndex === 0) {
       deleting = false;
       roleIndex = (roleIndex + 1) % roles.length;
@@ -62,7 +66,6 @@ const roles = [
 
   typeEffect();
 }
-
 
 
 /* ==============================
@@ -122,13 +125,15 @@ if (yearElement) {
 
 
 /* ==============================
-   CONTACT FORM - BACKEND EMAIL
+   CONTACT FORM - IMPROVED
 ============================== */
 
 const contactForm = document.getElementById("contactForm");
 
 if (contactForm) {
+
   contactForm.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     const name = document.getElementById("name").value.trim();
@@ -140,7 +145,7 @@ if (contactForm) {
     const button = document.getElementById("submitBtn");
 
     if (!status || !button) {
-      console.error("Contact form status or button is missing.");
+      console.error("Contact form elements are missing.");
       return;
     }
 
@@ -149,40 +154,74 @@ if (contactForm) {
       return;
     }
 
-    status.textContent = "Sending message...";
+    status.textContent = "Sending your message...";
     button.disabled = true;
 
     try {
-      const response = await fetch("/api/contact",
-         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            subject,
-            message
-          })
-        }
-      );
 
-      const result = await response.json();
+      const response = await fetch("/api/contact", {
 
-      status.textContent = result.message;
+        method: "POST",
 
-      if (response.ok && result.success) {
-        contactForm.reset();
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+
+        body: JSON.stringify({
+          name,
+          email,
+          subject,
+          message
+        })
+
+      });
+
+      // Read response safely
+      const responseText = await response.text();
+
+      let result;
+
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          response.status === 404
+            ? "Contact API route not found. Backend deployment needs checking."
+            : "Server returned an invalid response."
+        );
       }
 
+      if (!response.ok || !result.success) {
+
+        throw new Error(
+          result.message || "Unable to send your message."
+        );
+
+      }
+
+      status.textContent =
+        result.message || "Your message has been sent successfully!";
+
+      status.style.color = "#16a34a";
+
+      contactForm.reset();
+
     } catch (error) {
+
       console.error("Contact form error:", error);
-      status.textContent = "Server connection failed. Please try again.";
+
+      status.textContent =
+        error.message || "Unable to send message. Please try again.";
+
+      status.style.color = "#ef4444";
 
     } finally {
+
       button.disabled = false;
+
     }
+
   });
+
 }
-3
