@@ -14,12 +14,13 @@ app.use(helmet());
 app.use(cors({
   origin: [
     "http://127.0.0.1:5500",
-    "http://localhost:5500"
+    "http://localhost:5500",
+    "https://hasnain-portfolio-lac.vercel.app"
   ]
 }));
 
 app.use(express.json({ limit: "10kb" }));
-
+app.use(express.static(__dirname));
 
 const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
