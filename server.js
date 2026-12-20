@@ -20,7 +20,6 @@ app.use(cors({
 }));
 
 app.use(express.json({ limit: "10kb" }));
-app.use(express.static(__dirname));
 
 const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -42,9 +41,6 @@ const transporter = nodemailer.createTransport({
   }
 });
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
-});
 
 app.post("/api/contact", contactLimiter, async (req, res) => {
   try {
