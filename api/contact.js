@@ -75,13 +75,15 @@ module.exports = async function handler(req, res) {
     }
 
     // Gmail transporter
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      }
-    });
+   const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
+  auth: {
+    user: process.env.EMAIL_USER.trim(),
+    pass: process.env.EMAIL_PASS.replace(/\s/g, "")
+  }
+});
 
     // Send email
     await transporter.sendMail({
